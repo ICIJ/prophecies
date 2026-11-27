@@ -40,7 +40,7 @@ class TaskRecordMediaAdmin(admin.ModelAdmin):
         return ["task", "file"]
 
     def has_change_permission(self, request, obj=None):
-        return obj is None
+        return obj is None and super().has_change_permission(request, obj)
 
     @admin.display(description=_("Preview"), ordering="pk")
     def preview(self, media: TaskRecordMedia, width: int = 60):
@@ -114,7 +114,7 @@ class TaskRecordMediaAdmin(admin.ModelAdmin):
         extra_context = extra_context or {}
         initial = {
             "task": task,
-            "unique": request.user.has_perm("core.change_taskrecordmedia"),
+            "unique": self.has_change_permission(request),
             "media_types": TaskRecordMedia.MediaType.values,
         }
         form = extra_context.get("form", TaskRecordMediaUploadForm(initial=initial))
@@ -128,7 +128,7 @@ class TaskRecordMediaAdmin(admin.ModelAdmin):
         form = TaskRecordMediaUploadForm(request.POST, request.FILES)
         if form.is_valid():
             overwrites = form.cleaned_data["unique"]
-            if overwrites and not request.user.has_perm("core.change_taskrecordmedia"):
+            if overwrites and not self.has_change_permission(request):
                 form.add_error("unique", "You do not have permission to replace existing medias.")
         if form.is_valid():
             # The save method will take care of handling the zip and upload task record medias

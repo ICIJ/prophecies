@@ -21,6 +21,7 @@ TASK_RECORD_CHANGELIST = "/admin/core/taskrecord/"
 ASSIGN_TEMPLATE = "admin/task_record_assign_form.html"
 OVERWRITE_DENIED = "You do not have permission to replace existing medias."
 MEDIA_UPLOAD = "/admin/core/taskrecordmedia/upload/"
+MEDIA_CHANGELIST = "/admin/core/taskrecordmedia/"
 ALTERNATIVE_VALUE_UPLOAD = "/admin/core/alternativevalue/upload/"
 SVG = b'<svg xmlns="http://www.w3.org/2000/svg"><script>alert(document.domain)</script></svg>'
 
@@ -182,3 +183,11 @@ class AdminUploadViewsTests(TestCase):
         self.assertEqual(client.get(ALTERNATIVE_VALUE_UPLOAD).status_code, 200)
         self.assertEqual(client.post(ALTERNATIVE_VALUE_UPLOAD, self.alternative_value_upload()).status_code, 302)
         self.assertTrue(AlternativeValue.objects.filter(name="Injected").exists())
+
+    def test_staff_without_permission_is_denied_media_changelist(self):
+        client = self.login(self.staff)
+        self.assertEqual(client.get(MEDIA_CHANGELIST).status_code, 403)
+
+    def test_staff_with_view_permission_sees_media_changelist(self):
+        client = self.login(self.staff, "view_taskrecordmedia")
+        self.assertEqual(client.get(MEDIA_CHANGELIST).status_code, 200)
