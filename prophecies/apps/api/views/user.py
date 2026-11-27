@@ -22,6 +22,15 @@ class UserSerializer(serializers.HyperlinkedModelSerializer):
         if request.user == user:
             return str(csrf(request).get('csrf_token'))
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        request = self.context.get('request')
+        if request.user.is_staff or request.user == instance:
+            return data
+        for field in ['email', 'is_superuser', 'last_login']:
+            data.pop(field, None)
+        return data
+
     class Meta:
         model = User
         fields = ['id', 'url', 'first_name', 'last_name', 'username', 'email',
