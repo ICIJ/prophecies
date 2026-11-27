@@ -65,7 +65,7 @@ class TestAction(TestCase):
         self.assertEqual(len(action_list), 2)
         request = self.client.get(f'/api/v1/actions/?filter[user_stream]={self.ruby.id}')
         action_list = request.json().get('data')
-        self.assertEqual(len(action_list), 1)
+        self.assertEqual(len(action_list), 0)
 
     def test_list_return_only_purchased_actions(self):
         action.send(self.olivia, verb='mentioned', target=self.django)

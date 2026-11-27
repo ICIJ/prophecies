@@ -1,4 +1,5 @@
 from hashlib import md5
+from actstream.models import Action
 from django.contrib.auth.models import User
 from django.template.context_processors import csrf
 from prophecies.apps.api.views.action import ActionSerializer
@@ -70,7 +71,8 @@ class UserViewSet(viewsets.ReadOnlyModelViewSet):
         # the serialized data is correct (the render uses this view property
         # to find the current type).
         self.resource_name = 'Action'
-        queryset = self.get_object().actor_actions.all()
+        user_actions = self.get_object().actor_actions.all()
+        queryset = user_actions & Action.objects.user_scope(request.user)
         page = self.paginate_queryset(queryset)
         if page is not None:
             serializer = ActionSerializer(page, many=True, context={'request': request})

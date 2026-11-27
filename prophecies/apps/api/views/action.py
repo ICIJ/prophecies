@@ -110,3 +110,6 @@ class ActionViewSet(viewsets.ReadOnlyModelViewSet):
         ],
         "action.actionObject": ["action", "action__action_object"],
     }
+
+    def get_queryset(self):
+        return Action.objects.user_scope(self.request.user)
