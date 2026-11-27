@@ -2,6 +2,7 @@ from django.urls import include, path
 from django.views.generic import RedirectView
 from drf_spectacular.views import SpectacularAPIView
 from rest_framework import routers
+from rest_framework.permissions import IsAuthenticated
 from prophecies.apps.api.views.action import ActionViewSet
 from prophecies.apps.api.views.action_aggregate import ActionAggregateViewSet
 from prophecies.apps.api.views.task_user_statistics import TaskUserStatisticsViewSet
@@ -49,7 +50,7 @@ router.register(r"user-notifications", UserNotificationViewSet)
 
 urlpatterns = [
     path("", RedirectView.as_view(url="v1/")),
-    path("schema/", SpectacularAPIView.as_view(), name="schema"),
+    path("schema/", SpectacularAPIView.as_view(permission_classes=[IsAuthenticated]), name="schema"),
     path("v1/", include(router.urls)),
     path(
         "v1/task-records/<pk>/relationships/actions/",
