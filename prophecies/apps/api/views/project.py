@@ -46,6 +46,11 @@ class ProjectViewSet(views.ReadOnlyModelViewSet):
     filterset_fields = ["name"]
     pagination_class = None
 
+    def get_queryset(self, *args, **kwargs):
+        queryset = super().get_queryset(*args, **kwargs)
+        checked = queryset.filter(tasks__checkers=self.request.user)
+        return checked.distinct()
+
     @action(detail=True, methods=["get"])
     def tasks(self, request, pk=None, **kwarg):
         from prophecies.apps.api.views.task import TaskSerializer
