@@ -3,7 +3,17 @@ import urllib.parse
 
 import _string
 
-from prophecies.core.contrib.namespace import get_path
+
+def get_item(obj, key):
+    if isinstance(obj, dict):
+        return obj.get(str(key), '')
+    if isinstance(obj, list):
+        try:
+            index = int(key)
+            return obj[index]
+        except (ValueError, IndexError):
+            return ''
+    return ''
 
 
 class URLEncodedFormatter(string.Formatter):
@@ -24,8 +34,5 @@ class URLEncodedFormatter(string.Formatter):
         first, rest = _string.formatter_field_name_split(field_name)
         obj = self.get_value(first, args, kwargs)
         for _, key in rest:
-            try:
-                obj = get_path(obj, key, '')
-            except ValueError:
-                obj = ''
+            obj = get_item(obj, key)
         return obj, first

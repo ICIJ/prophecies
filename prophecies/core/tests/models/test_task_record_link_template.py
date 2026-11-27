@@ -33,6 +33,15 @@ class TestTaskRecordLinkTemplate(TestCase):
         link = self.link("https://example.org/{id}/{uid}/{original_value:u}")
         self.assertEqual(link, f"https://example.org/{self.record.id}/b1/Paris")
 
+    def test_it_keeps_the_other_record_fields(self):
+        link = self.link("https://example.org/{task_id}/{status}/{priority}")
+        self.assertEqual(link, f"https://example.org/{self.task.id}/UNASSIGNED/1")
+
+    def test_it_reads_a_bracketed_metadata_key_with_a_dot(self):
+        TaskRecord.objects.filter(pk=self.record.pk).update(metadata={"file.name": "x.pdf"})
+        link = self.link("https://example.org/{metadata[file.name]}")
+        self.assertEqual(link, "https://example.org/x.pdf")
+
     def test_it_does_not_read_the_creator_password(self):
         link = self.link(CREATOR_PASSWORD)
         self.assertNotIn(self.creator.password, link)

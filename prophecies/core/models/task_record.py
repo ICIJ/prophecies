@@ -131,13 +131,8 @@ class TaskRecord(models.Model):
         return self.computed_link()
 
     def format_link_template(self, link_template):
-        opts = {
-            'id': self.id,
-            'uid': self.uid,
-            'original_value': self.original_value,
-            'predicted_value': self.predicted_value,
-            'metadata': self.metadata,
-        }
+        fields = self._meta.concrete_fields
+        opts = {field.attname: getattr(self, field.attname) for field in fields}
         formatter = URLEncodedFormatter()
         return formatter.format(link_template, **opts)
 
