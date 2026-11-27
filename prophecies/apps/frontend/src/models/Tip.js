@@ -1,4 +1,5 @@
 import { Model } from '@vuex-orm/core'
+import DOMPurify from 'dompurify'
 import { marked } from 'marked'
 
 import { responseNormalizer } from '@/utils/jsonapi'
@@ -51,6 +52,7 @@ export default class Tip extends Model {
   }
 
   get descriptionHTML() {
-    return marked(this.descriptionWithMentions)
+    const html = marked(this.descriptionWithMentions)
+    return DOMPurify.sanitize(html)
   }
 }
