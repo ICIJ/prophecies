@@ -1,5 +1,6 @@
 from django.contrib import admin, messages
 from django.contrib.admin.helpers import AdminForm
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect, render
 from django.urls import path
 from django.utils.html import format_html
@@ -76,7 +77,7 @@ class TaskRecordMediaAdmin(admin.ModelAdmin):
 
     def get_urls(self):
         urls = [
-            path("upload/", self.upload_view, name="core_taskrecordmedia_upload"),
+            path("upload/", self.admin_site.admin_view(self.upload_view), name="core_taskrecordmedia_upload"),
         ]
         return urls + super().get_urls()
 
@@ -100,6 +101,8 @@ class TaskRecordMediaAdmin(admin.ModelAdmin):
         )
 
     def upload_view(self, request):
+        if not self.has_add_permission(request):
+            raise PermissionDenied
         if request.method == "POST":
             # Handle the request in a separated method
             return self.upload_form_handler(request)

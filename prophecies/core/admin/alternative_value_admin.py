@@ -1,5 +1,6 @@
 from django.contrib import admin, messages
 from django.contrib.admin.helpers import AdminForm
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect, render
 from django.urls import path
 from prophecies.core.models import AlternativeValue
@@ -15,7 +16,7 @@ class AlternativeValueAdmin(admin.ModelAdmin):
 
     def get_urls(self):
         urls = [
-            path('upload/', self.upload_view, name='core_alternativevalue_upload'),
+            path('upload/', self.admin_site.admin_view(self.upload_view), name='core_alternativevalue_upload'),
         ]
         return urls + super().get_urls()
 
@@ -35,6 +36,8 @@ class AlternativeValueAdmin(admin.ModelAdmin):
                     has_view_permission=self.has_view_permission(request))
 
     def upload_view(self, request):
+        if not self.has_add_permission(request):
+            raise PermissionDenied
         if request.method == "POST":
             # Handle the request in a separated method
             return self.upload_form_handler(request)

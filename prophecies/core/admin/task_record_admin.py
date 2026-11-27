@@ -1,6 +1,7 @@
 from admin_auto_filters.filters import AutocompleteFilterFactory
 from django.contrib import admin, messages
 from django.contrib.admin.helpers import AdminForm
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect, render
 from django.template.defaultfilters import truncatechars
 from django.urls import path
@@ -104,8 +105,8 @@ class TaskRecordAdmin(ExportWithCsvStreamMixin, admin.ModelAdmin):
 
     def get_urls(self):
         urls = [
-            path('upload/', self.upload_view, name='core_taskrecord_upload'),
-            path('assign/', self.assign_view, name='core_taskrecord_assign'),
+            path('upload/', self.admin_site.admin_view(self.upload_view), name='core_taskrecord_upload'),
+            path('assign/', self.admin_site.admin_view(self.assign_view), name='core_taskrecord_assign'),
         ]
         return urls + super().get_urls()
 
@@ -130,6 +131,8 @@ class TaskRecordAdmin(ExportWithCsvStreamMixin, admin.ModelAdmin):
         return self.assign_form_view(request, extra_context)
 
     def assign_view(self, request):
+        if not self.has_change_permission(request):
+            raise PermissionDenied
         if request.method == "POST":
             # Handle the request in a separated method
             return self.assign_form_handler(request)
@@ -157,6 +160,8 @@ class TaskRecordAdmin(ExportWithCsvStreamMixin, admin.ModelAdmin):
         return self.assign_form_view(request, extra_context={'form': form})
 
     def upload_view(self, request):
+        if not self.has_add_permission(request) or not self.has_change_permission(request):
+            raise PermissionDenied
         if request.method == "POST":
             # Handle the request in a separated method
             return self.upload_form_handler(request)
