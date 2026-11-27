@@ -1,4 +1,3 @@
-from copy import deepcopy
 from actstream.models import Action
 from django.contrib.auth.models import User
 from django.contrib.contenttypes.models import ContentType
@@ -6,7 +5,6 @@ from django.db import models
 from django.db.models import Q
 from django.utils.functional import cached_property
 from django.utils.translation import gettext_lazy as _
-from prophecies.core.contrib.namespace import ExtendedNamespace
 from prophecies.core.contrib.formatter import URLEncodedFormatter
 from prophecies.core.models.task import Task
 
@@ -133,10 +131,13 @@ class TaskRecord(models.Model):
         return self.computed_link()
 
     def format_link_template(self, link_template):
-        opts = deepcopy(self.__dict__)
-        # Convert metadata field into ExtendedNamespace to use dot notation
-        if isinstance(opts['metadata'], (dict, list)):
-            opts['metadata'] = ExtendedNamespace(opts.get('metadata', {}))
+        opts = {
+            'id': self.id,
+            'uid': self.uid,
+            'original_value': self.original_value,
+            'predicted_value': self.predicted_value,
+            'metadata': self.metadata,
+        }
         formatter = URLEncodedFormatter()
         return formatter.format(link_template, **opts)
 
