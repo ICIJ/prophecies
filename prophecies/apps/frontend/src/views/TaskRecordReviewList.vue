@@ -365,8 +365,18 @@ export default {
     },
     async bulkSelectChoiceWithLoader(data) {
       this.$wait.start(this.bulkSelectChoiceLoader)
-      await this.bulkSelectChoice(data)
-      this.$wait.end(this.bulkSelectChoiceLoader)
+      try {
+        await this.bulkSelectChoice(data)
+      } catch (error) {
+        this.displayBulkSelectChoiceError(error)
+      } finally {
+        this.$wait.end(this.bulkSelectChoiceLoader)
+      }
+    },
+    displayBulkSelectChoiceError(error) {
+      const message = get(error, 'response.data.errors[0].detail')
+      const options = { title: '⛔ Bulk update', variant: 'warning', appendToast: true }
+      this.$bvToast.toast(message, options)
     },
     async bulkSelectChoice(data) {
       // Avoid trying to update locked reviews

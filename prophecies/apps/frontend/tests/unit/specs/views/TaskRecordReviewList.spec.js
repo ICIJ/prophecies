@@ -182,6 +182,18 @@ describe('TaskRecordReviewList', () => {
       expect(element.attributes('disabled')).toBeTruthy()
     })
 
+    it('should enable the bulk choice form again and show the error when the bulk update fails', async () => {
+      const detail = 'Ensure this field has no more than 1000 characters.'
+      const error = { response: { data: { errors: [{ detail }] } } }
+      jest.spyOn(wrapper.vm, 'bulkSelectChoice').mockRejectedValue(error)
+      const toast = jest.spyOn(wrapper.vm.$bvToast, 'toast')
+
+      await wrapper.vm.bulkSelectChoiceWithLoader({})
+
+      expect(wrapper.vm.$wait.is(wrapper.vm.bulkSelectChoiceLoader)).toBeFalsy()
+      expect(toast).toHaveBeenCalledWith(detail, expect.objectContaining({ variant: 'warning' }))
+    })
+
     it('should disable bulk choice form when task is closed ', async () => {
       await Task.update({ where: '1', data: { status: 'CLOSED' } })
 
