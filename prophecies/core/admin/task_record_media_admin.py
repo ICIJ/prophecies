@@ -114,7 +114,7 @@ class TaskRecordMediaAdmin(admin.ModelAdmin):
         extra_context = extra_context or {}
         initial = {
             "task": task,
-            "unique": True,
+            "unique": request.user.has_perm("core.change_taskrecordmedia"),
             "media_types": TaskRecordMedia.MediaType.values,
         }
         form = extra_context.get("form", TaskRecordMediaUploadForm(initial=initial))
@@ -126,6 +126,10 @@ class TaskRecordMediaAdmin(admin.ModelAdmin):
 
     def upload_form_handler(self, request):
         form = TaskRecordMediaUploadForm(request.POST, request.FILES)
+        if form.is_valid():
+            overwrites = form.cleaned_data["unique"]
+            if overwrites and not request.user.has_perm("core.change_taskrecordmedia"):
+                form.add_error("unique", "You do not have permission to replace existing medias.")
         if form.is_valid():
             # The save method will take care of handling the zip and upload task record medias
             created, updated, ignored = form.save()

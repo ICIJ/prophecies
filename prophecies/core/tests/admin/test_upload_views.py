@@ -19,6 +19,7 @@ TASK_RECORD_UPLOAD = "/admin/core/taskrecord/upload/"
 TASK_RECORD_ASSIGN = "/admin/core/taskrecord/assign/"
 TASK_RECORD_CHANGELIST = "/admin/core/taskrecord/"
 ASSIGN_TEMPLATE = "admin/task_record_assign_form.html"
+OVERWRITE_DENIED = "You do not have permission to replace existing medias."
 MEDIA_UPLOAD = "/admin/core/taskrecordmedia/upload/"
 ALTERNATIVE_VALUE_UPLOAD = "/admin/core/alternativevalue/upload/"
 SVG = b'<svg xmlns="http://www.w3.org/2000/svg"><script>alert(document.domain)</script></svg>'
@@ -140,6 +141,25 @@ class AdminUploadViewsTests(TestCase):
         response = client.post(TASK_RECORD_ASSIGN, {"task_records": [self.record.id], "checker": self.checker.id})
         self.assertEqual(response.status_code, 302)
         self.assertTrue(TaskRecordReview.objects.filter(task_record=self.record, checker=self.checker).exists())
+
+    def test_staff_with_add_only_cannot_overwrite_medias(self):
+        client = self.login(self.staff, "add_taskrecordmedia")
+        response = client.post(MEDIA_UPLOAD, self.zip_upload())
+        form = response.context["form"]
+        self.assertFormError(form, "unique", OVERWRITE_DENIED)
+        self.assertFalse(TaskRecordMedia.objects.exists())
+
+    def test_media_upload_form_does_not_tick_unique_without_change_permission(self):
+        client = self.login(self.staff, "add_taskrecordmedia")
+        response = client.get(MEDIA_UPLOAD)
+        form = response.context["form"]
+        self.assertFalse(form.initial["unique"])
+
+    def test_media_upload_form_ticks_unique_with_change_permission(self):
+        client = self.login(self.staff, "add_taskrecordmedia", "change_taskrecordmedia")
+        response = client.get(MEDIA_UPLOAD)
+        form = response.context["form"]
+        self.assertTrue(form.initial["unique"])
 
     def test_staff_without_change_permission_cannot_run_assign_action(self):
         client = self.login(self.staff, "view_taskrecord")
