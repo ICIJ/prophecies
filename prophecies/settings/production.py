@@ -53,3 +53,5 @@ CACHES = {
         "CACHE_URL", default=f"filecache://{project_root.path('run', 'cache')}"
     )
 }
+
+SECRET_KEY = env.str("SECRET_KEY")

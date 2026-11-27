@@ -29,7 +29,7 @@ COPY . /code/
 COPY --from=webpack /frontend/dist/ /code/prophecies/apps/frontend/dist/
 
 RUN poetry install
-RUN poetry run python manage.py collectstatic --noinput
+RUN SECRET_KEY=collectstatic poetry run python manage.py collectstatic --noinput
 
 ADD https://github.com/ufoscout/docker-compose-wait/releases/download/2.3.0/wait /usr/bin/wait
 RUN chmod +x /usr/bin/wait

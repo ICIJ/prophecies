@@ -26,6 +26,7 @@ services:
       - DJANGO_ADMIN_LOGIN=true
       - PROPHECIES_APP_LOGIN_URL=/admin/login/?next=/
       - PORT=8008
+      - SECRET_KEY
       - WAIT_HOSTS_TIMEOUT=60
       - WAIT_HOSTS=db:5432
     volumes:
@@ -44,12 +45,15 @@ services:
       - WAIT_HOSTS=db:5432
       - WAIT_HOSTS_TIMEOUT=60
       - DATABASE_URL=postgres://postgres:postgres@db/prophecies
+      - SECRET_KEY
     depends_on:
       - db
 
   collectstatic:
     build: .
     command: poetry run python manage.py collectstatic --noinput
+    environment:
+      - SECRET_KEY
     volumes:
       - shared_static:/code/prophecies/run/static
 
