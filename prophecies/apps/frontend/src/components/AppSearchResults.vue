@@ -1,5 +1,5 @@
 <script>
-import { escapeRegExp, find, filter, get } from 'lodash'
+import { escape, escapeRegExp, find, filter, get } from 'lodash'
 
 import Task, { TaskStatusEnum } from '@/models/Task'
 import TaskRecordReview from '@/models/TaskRecordReview'
@@ -90,7 +90,12 @@ export default {
     },
     highlight(text) {
       const regex = new RegExp('(' + escapeRegExp(this.query) + ')', 'gi')
-      return text.replace(regex, '<mark class="p-0">$1</mark>')
+      const parts = text.split(regex)
+      const html = parts.map((part, index) => {
+        const escaped = escape(part)
+        return index % 2 ? `<mark class="p-0">${escaped}</mark>` : escaped
+      })
+      return html.join('')
     },
     tipQuerysetId() {
       const firstMatch = find(this.queryset, { type: Tip.entity })

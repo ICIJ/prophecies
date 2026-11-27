@@ -1,4 +1,6 @@
 <script>
+import { escape, mapValues } from 'lodash'
+
 import { formatDateFromNow, formatDateLong } from '@/utils/date'
 import ShortkeyBadge from '@/components/ShortkeyBadge'
 import Action from '@/models/Action'
@@ -41,6 +43,13 @@ export default {
       }
       return []
     }
+  },
+  methods: {
+    actionMessage(action) {
+      const params = { ...action.data, ...action }
+      const escapedParams = mapValues(params, escape)
+      return this.$t(action.i18n, escapedParams)
+    }
   }
 }
 </script>
@@ -69,7 +78,7 @@ export default {
       </div>
       <div v-for="action in actions" :key="action.id" class="task-record-review-changes__actions__item d-flex">
         <div class="task-record-review-changes__actions__item__content flex-grow-1 text-truncate mr-1">
-          <span v-html="$t(action.i18n, { ...action.data, ...action })"></span>
+          <span v-html="actionMessage(action)"></span>
         </div>
         <div
           v-b-tooltip.hover

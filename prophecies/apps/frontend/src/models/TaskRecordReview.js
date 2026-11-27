@@ -1,4 +1,5 @@
 import { Model } from '@vuex-orm/core'
+import { escape } from 'lodash'
 
 import { defaultHeaders, responseNormalizer } from '@/utils/jsonapi'
 import settings from '@/settings'
@@ -101,7 +102,8 @@ export default class TaskRecordReview extends Model {
   }
 
   get noteWithMentions() {
-    return String(this.note).replace(User.usernamePattern, (match, p1) => {
+    const note = escape(this.note)
+    return note.replace(User.usernamePattern, (match, p1) => {
       if (User.me() && p1 === User.me().username) {
         return `<span class="mention mention--is-me">${match}</span>`
       }

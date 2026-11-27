@@ -1,4 +1,6 @@
 <script>
+import { escape } from 'lodash'
+
 import { formatDateLongAlt } from '@/utils/date'
 import User from '@/models/User'
 import Task from '@/models/Task'
@@ -84,6 +86,11 @@ export default {
     content() {
       return this.type === ITEM_TYPES.MENTIONED_USER ? this.mentionContent(this.value) : this.value
     },
+    linkMessage() {
+      const value = escape(this.content)
+      const link = escape(this.link)
+      return this.$t(`historyListItem.${this.type}`, { value, link })
+    },
     hasLink() {
       return this.type === ITEM_TYPES.MENTIONED_USER || this.type === ITEM_TYPES.TIP
     }
@@ -124,7 +131,7 @@ export default {
       >
         <p>
           <user-link class="text-truncate" :user-id="creator.id">{{ userDisplayName(creator, true) }}</user-link>
-          <span v-if="hasLink" v-html="$t(`historyListItem.${type}`, { value: content, link: link })"></span
+          <span v-if="hasLink" v-html="linkMessage"></span
           ><template v-else>{{ $tc(`historyListItem.${type}`, content) }} </template>
         </p>
       </div>

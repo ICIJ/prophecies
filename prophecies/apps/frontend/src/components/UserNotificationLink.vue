@@ -1,4 +1,6 @@
 <script>
+import { escape, mapValues } from 'lodash'
+
 import { formatDateFromNow, formatDateLong } from '@/utils/date'
 import UserNotification from '@/models/UserNotification'
 
@@ -26,6 +28,10 @@ export default {
         .with('action.actionObject.*')
         .whereId(this.notificationId)
         .first()
+    },
+    description() {
+      const params = mapValues(this.notification.action, escape)
+      return this.$t(this.notification.i18n, params)
     }
   },
   methods: {
@@ -44,7 +50,7 @@ export default {
     @click="markAsRead()"
   >
     <div class="row">
-      <div class="col-10 user-notification-link__description" v-html="$t(notification.i18n, notification.action)"></div>
+      <div class="col-10 user-notification-link__description" v-html="description"></div>
       <div v-if="!notification.read" class="d-flex flex-grow-1 align-items-center justify-content-center pr-3">
         <span class="user-notification-link__unread-bullet"></span>
       </div>
