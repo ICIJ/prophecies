@@ -17,6 +17,8 @@ from prophecies.core.models import (
 
 TASK_RECORD_UPLOAD = "/admin/core/taskrecord/upload/"
 TASK_RECORD_ASSIGN = "/admin/core/taskrecord/assign/"
+TASK_RECORD_CHANGELIST = "/admin/core/taskrecord/"
+ASSIGN_TEMPLATE = "admin/task_record_assign_form.html"
 MEDIA_UPLOAD = "/admin/core/taskrecordmedia/upload/"
 ALTERNATIVE_VALUE_UPLOAD = "/admin/core/alternativevalue/upload/"
 SVG = b'<svg xmlns="http://www.w3.org/2000/svg"><script>alert(document.domain)</script></svg>'
@@ -138,6 +140,18 @@ class AdminUploadViewsTests(TestCase):
         response = client.post(TASK_RECORD_ASSIGN, {"task_records": [self.record.id], "checker": self.checker.id})
         self.assertEqual(response.status_code, 302)
         self.assertTrue(TaskRecordReview.objects.filter(task_record=self.record, checker=self.checker).exists())
+
+    def test_staff_without_change_permission_cannot_run_assign_action(self):
+        client = self.login(self.staff, "view_taskrecord")
+        data = {"action": "assign_action", "_selected_action": [self.record.id]}
+        response = client.post(TASK_RECORD_CHANGELIST, data)
+        self.assertTemplateNotUsed(response, ASSIGN_TEMPLATE)
+
+    def test_staff_with_change_permission_runs_assign_action(self):
+        client = self.login(self.staff, "view_taskrecord", "change_taskrecord")
+        data = {"action": "assign_action", "_selected_action": [self.record.id]}
+        response = client.post(TASK_RECORD_CHANGELIST, data)
+        self.assertTemplateUsed(response, ASSIGN_TEMPLATE)
 
     def test_staff_with_permission_uploads_medias(self):
         client = self.login(self.staff, "add_taskrecordmedia")

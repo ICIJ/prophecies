@@ -125,7 +125,7 @@ class TaskRecordAdmin(ExportWithCsvStreamMixin, admin.ModelAdmin):
                     has_change_permission=self.has_change_permission(request),
                     has_view_permission=self.has_view_permission(request))
 
-    @admin.action(description='Assign to a checker')
+    @admin.action(description='Assign to a checker', permissions=['change'])
     def assign_action(self, request, queryset):
         extra_context = {'task_records': queryset}
         return self.assign_form_view(request, extra_context)
