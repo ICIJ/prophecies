@@ -93,6 +93,7 @@ class TaskRecordReviewSerializer(serializers.HyperlinkedModelSerializer):
         read_only_fields = [
             "status",
         ]
+        extra_kwargs = {"alternative_value": {"max_length": 1000}}
         meta_fields = ["stats"]
 
     def __init__(self, *args, **kwargs):
