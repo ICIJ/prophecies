@@ -129,6 +129,19 @@ class TaskRecordReviewSerializer(serializers.HyperlinkedModelSerializer):
             "choice",
         ]
 
+    def validate(self, attrs):
+        changes_answer = "choice" in attrs or "alternative_value" in attrs
+        task_record = self.instance.task_record
+        if changes_answer and not task_record.task.is_open:
+            raise exceptions.PermissionDenied(
+                detail="This resource's task was locked by a user."
+            )
+        if changes_answer and task_record.locked:
+            raise exceptions.PermissionDenied(
+                detail="This resource was locked by a user."
+            )
+        return super().validate(attrs)
+
     def save(self):
         user = self.context.get("request").user
         if "choice" in self.validated_data:
@@ -226,12 +239,4 @@ class TaskRecordReviewViewSet(views.ModelViewSet):
         if obj.checker != request.user:
             raise exceptions.PermissionDenied(
                 detail="You do not have permission to update this resource."
-            )
-        if "choice" in request.data and not obj.task_record.task.is_open:
-            raise exceptions.PermissionDenied(
-                detail="This resource's task was locked by a user."
-            )
-        if "choice" in request.data and obj.task_record.locked:
-            raise exceptions.PermissionDenied(
-                detail="This resource was locked by a user."
             )
