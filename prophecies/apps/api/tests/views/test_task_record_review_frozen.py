@@ -52,6 +52,15 @@ class TestTaskRecordReviewFrozen(TestCase):
         client = self.client_for(user)
         return client.post("/api/v1/operations/", payload, content_type=JSONAPI)
 
+    def post_batch_operation(self, user, reviews, choice):
+        value = {"data": self.review_data({}, choice)}
+        operations = [{"id": str(review.id), "method": "update", "payload": "1"} for review in reviews]
+        payloads = [{"id": "1", "value": value}]
+        attributes = {"operations": operations, "payloads": payloads}
+        payload = json.dumps({"data": {"type": "Operation", "attributes": attributes}})
+        client = self.client_for(user)
+        return client.post("/api/v1/operations/", payload, content_type=JSONAPI)
+
     def lock_record(self):
         TaskRecord.objects.filter(pk=self.record.pk).update(locked=True, locked_by=self.admin)
 
@@ -106,3 +115,12 @@ class TestTaskRecordReviewFrozen(TestCase):
     def test_operation_cannot_touch_the_review_of_someone_else(self):
         response = self.post_operation(self.outsider, choice=self.no)
         self.assertEqual(response.status_code, 404)
+
+    def test_operation_with_a_locked_record_does_not_apply_any_change(self):
+        other_record = TaskRecord.objects.create(task=self.task, uid="b2", original_value="Nice")
+        other_review = TaskRecordReview.objects.create(task_record=other_record, checker=self.checker, choice=self.yes)
+        self.lock_record()
+        response = self.post_batch_operation(self.checker, [other_review, self.review], self.no)
+        self.assertEqual(response.status_code, 403)
+        other_review.refresh_from_db()
+        self.assertEqual(other_review.choice, self.yes)
