@@ -27,7 +27,7 @@ class UserSerializer(serializers.HyperlinkedModelSerializer):
         request = self.context.get('request')
         if request.user.is_staff or request.user == instance:
             return data
-        for field in ['email', 'is_superuser', 'last_login']:
+        for field in ['email', 'is_staff', 'is_superuser', 'last_login']:
             data.pop(field, None)
         return data
 
@@ -59,7 +59,6 @@ class UserViewSet(viewsets.ReadOnlyModelViewSet):
     ordering_fields = ['id', 'first_name', 'last_name', 'username']
     filterset_fields = {
         'username': ('icontains', 'exact', 'iexact', 'contains', 'in'),
-        'is_staff': ('exact',)
     }
 
     def get_object(self):

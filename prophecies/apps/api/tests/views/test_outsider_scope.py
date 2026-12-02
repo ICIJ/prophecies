@@ -91,6 +91,12 @@ class TestOutsiderScope(TestCase):
         self.assertIsNone(admin.get("email"))
         self.assertIsNone(admin.get("isSuperuser"))
         self.assertIsNone(admin.get("lastLogin"))
+        self.assertIsNone(admin.get("isStaff"))
+
+    def test_outsider_cannot_filter_users_by_role(self):
+        client = self.client_for(self.outsider)
+        response = client.get("/api/v1/users/?filter[is_staff]=true")
+        self.assertEqual(response.status_code, 400)
 
     def test_staff_reads_emails_and_roles(self):
         admin = self.user_attributes(self.staff, "admin")
