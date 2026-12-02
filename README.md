@@ -43,6 +43,7 @@ create `.env` file using the custom settings variables:
 
 ```
 DEBUG=on
+SECRET_KEY=change-me
 DATABASE_URL=
 CACHE_URL=dummycache://
 STATIC_URL=/static/
