@@ -374,7 +374,7 @@ export default {
       }
     },
     displayBulkSelectChoiceError(error) {
-      const message = get(error, 'response.data.errors[0].detail')
+      const message = get(error, 'response.data.errors[0].detail', error.message)
       const options = { title: '⛔ Bulk update', variant: 'warning', appendToast: true }
       this.$bvToast.toast(message, options)
     },

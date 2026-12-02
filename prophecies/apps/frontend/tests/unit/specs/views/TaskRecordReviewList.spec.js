@@ -194,6 +194,16 @@ describe('TaskRecordReviewList', () => {
       expect(toast).toHaveBeenCalledWith(detail, expect.objectContaining({ variant: 'warning' }))
     })
 
+    it('should show the error message when the bulk update fails without a JSON:API error', async () => {
+      const error = new Error('Network Error')
+      jest.spyOn(wrapper.vm, 'bulkSelectChoice').mockRejectedValue(error)
+      const toast = jest.spyOn(wrapper.vm.$bvToast, 'toast')
+
+      await wrapper.vm.bulkSelectChoiceWithLoader({})
+
+      expect(toast).toHaveBeenCalledWith('Network Error', expect.objectContaining({ variant: 'warning' }))
+    })
+
     it('should disable bulk choice form when task is closed ', async () => {
       await Task.update({ where: '1', data: { status: 'CLOSED' } })
 
