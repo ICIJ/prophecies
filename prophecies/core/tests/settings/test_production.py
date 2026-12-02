@@ -5,7 +5,10 @@ import sys
 from django.conf import settings
 from django.test import SimpleTestCase
 
-PRINT_SECRET_KEY = "from django.conf import settings; print(settings.SECRET_KEY)"
+PRINT_SECRET_KEY = (
+    "import environ; environ.Env.read_env = classmethod(lambda cls, *args, **kwargs: None); "
+    "from django.conf import settings; print(settings.SECRET_KEY)"
+)
 
 
 def load_production_settings(**env):
