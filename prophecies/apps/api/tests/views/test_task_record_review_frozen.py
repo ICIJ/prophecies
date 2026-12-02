@@ -1,8 +1,10 @@
 import json
+from unittest import mock
 
 from django.contrib.auth.models import User
 from django.test import Client, TestCase
 
+from prophecies.apps.api.views.task_record_review import TaskRecordReviewSerializer
 from prophecies.core.models import Choice, ChoiceGroup, Project, Task, TaskRecord, TaskRecordReview
 
 JSONAPI = "application/vnd.api+json"
@@ -121,6 +123,22 @@ class TestTaskRecordReviewFrozen(TestCase):
         other_review = TaskRecordReview.objects.create(task_record=other_record, checker=self.checker, choice=self.yes)
         self.lock_record()
         response = self.post_batch_operation(self.checker, [other_review, self.review], self.no)
+        self.assertEqual(response.status_code, 403)
+        other_review.refresh_from_db()
+        self.assertEqual(other_review.choice, self.yes)
+
+    def test_operation_saves_nothing_when_a_record_is_locked_during_the_batch(self):
+        other_record = TaskRecord.objects.create(task=self.task, uid="b2", original_value="Nice")
+        other_review = TaskRecordReview.objects.create(task_record=other_record, checker=self.checker, choice=self.yes)
+        original_save = TaskRecordReviewSerializer.save
+
+        def save_then_lock(serializer):
+            saved = original_save(serializer)
+            self.lock_record()
+            return saved
+
+        with mock.patch.object(TaskRecordReviewSerializer, "save", autospec=True, side_effect=save_then_lock):
+            response = self.post_batch_operation(self.checker, [other_review, self.review], self.no)
         self.assertEqual(response.status_code, 403)
         other_review.refresh_from_db()
         self.assertEqual(other_review.choice, self.yes)

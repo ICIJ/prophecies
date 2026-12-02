@@ -1,6 +1,7 @@
 import json
 
 from io import BytesIO
+from django.db import transaction
 from drf_spectacular.utils import extend_schema_view, extend_schema
 from rest_framework import exceptions, serializers, viewsets
 from rest_framework.response import Response
@@ -103,10 +104,11 @@ class OperationSerializer(serializers.Serializer):
         return payload_view.serializer_class(payload_instance, data=payload_data, context=context)
 
     def create(self, validated_data):
-        for operation in validated_data['operations']:
-            serializer = self.payload_serializer_from_operation(operation)
-            serializer.is_valid(raise_exception=True)
-            serializer.save()
+        with transaction.atomic():
+            for operation in validated_data['operations']:
+                serializer = self.payload_serializer_from_operation(operation)
+                serializer.is_valid(raise_exception=True)
+                serializer.save()
         return {}
 
 
