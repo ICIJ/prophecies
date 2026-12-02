@@ -6,6 +6,7 @@ root = environ.Path(__file__) - 3
 # Read .env from the root path and load environment variables
 env = environ.Env()
 env.read_env(root.path(".env").root)
+SECRET_KEY = env.str("SECRET_KEY")
 
 DEBUG = env.bool("DEBUG", default=False)
 TEMPLATE_DEBUG = env.bool("DEBUG", default=False)
@@ -53,5 +54,3 @@ CACHES = {
         "CACHE_URL", default=f"filecache://{project_root.path('run', 'cache')}"
     )
 }
-
-SECRET_KEY = env.str("SECRET_KEY")
