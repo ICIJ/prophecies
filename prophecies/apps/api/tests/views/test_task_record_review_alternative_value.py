@@ -37,3 +37,17 @@ class TestTaskRecordReviewAlternativeValue(TestCase):
         self.assertEqual(response.status_code, 400)
         self.review.refresh_from_db()
         self.assertIsNone(self.review.alternative_value)
+
+    def test_it_refuses_a_very_long_alternative_value_in_bulk(self):
+        review_id = str(self.review.id)
+        operations = [{"id": review_id, "method": "update", "payload": "1"}]
+        attributes = {"alternativeValue": "A" * 1001}
+        value = {"data": {"type": "TaskRecordReview", "attributes": attributes}}
+        payloads = [{"id": "1", "value": value}]
+        data = {"type": "Operation", "attributes": {"operations": operations, "payloads": payloads}}
+        payload = json.dumps({"data": data})
+        content_type = "application/vnd.api+json; ext=bulk"
+        response = self.client.post("/api/v1/operations/", payload, content_type=content_type)
+        self.assertEqual(response.status_code, 400)
+        self.review.refresh_from_db()
+        self.assertIsNone(self.review.alternative_value)
