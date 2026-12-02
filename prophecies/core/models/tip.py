@@ -16,7 +16,9 @@ class TipQuerySet(models.QuerySet):
         return self.filter(task_id__isnull=True, project_id__isnull=False).distinct().all()
 
     def user_scope(self, user):
-        return self.filter(task__checkers=user).distinct().all() | self.general() | self.general_in_project()
+        checked_tasks_tips = self.filter(task__checkers=user).distinct().all()
+        checked_projects_tips = self.general_in_project().filter(project__tasks__checkers=user)
+        return checked_tasks_tips | self.general() | checked_projects_tips
 
 
 class TipManager(models.Manager):

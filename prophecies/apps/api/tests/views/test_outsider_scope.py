@@ -3,7 +3,7 @@ import json
 from django.contrib.auth.models import User
 from django.test import Client, TestCase
 
-from prophecies.core.models import Choice, ChoiceGroup, Project, Task, TaskRecord, TaskRecordReview
+from prophecies.core.models import Choice, ChoiceGroup, Project, Task, TaskRecord, TaskRecordReview, Tip
 
 JSONAPI = "application/vnd.api+json"
 
@@ -101,6 +101,34 @@ class TestOutsiderScope(TestCase):
         client = self.client_for(self.outsider)
         body = client.get("/api/v1/users/me/").json()
         self.assertEqual(body["data"]["attributes"]["email"], "outsider@example.org")
+
+    def create_project_tip(self):
+        return Tip.objects.create(
+            name="Project tip",
+            description="project-wide secret",
+            project=self.project,
+            creator=self.admin,
+        )
+
+    def tip_descriptions(self, user):
+        client = self.client_for(user)
+        tips = client.get("/api/v1/tips/").json()["data"]
+        return [tip["attributes"]["description"] for tip in tips]
+
+    def test_outsider_does_not_read_project_tips_through_actions(self):
+        tip = self.create_project_tip()
+        client = self.client_for(self.outsider)
+        body = client.get("/api/v1/actions/?page[size]=100").json()
+        targets = [action["relationships"]["target"]["data"] for action in body["data"]]
+        self.assertNotIn({"type": "Tip", "id": str(tip.id)}, targets)
+
+    def test_outsider_does_not_list_project_tips(self):
+        self.create_project_tip()
+        self.assertNotIn("project-wide secret", self.tip_descriptions(self.outsider))
+
+    def test_checker_lists_the_tips_of_their_project(self):
+        self.create_project_tip()
+        self.assertIn("project-wide secret", self.tip_descriptions(self.checker))
 
     def test_outsider_does_not_list_projects(self):
         client = self.client_for(self.outsider)
