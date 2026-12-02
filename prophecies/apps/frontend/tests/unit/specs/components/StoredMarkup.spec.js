@@ -6,10 +6,13 @@ import Action from '@/models/Action'
 import TaskRecordReview from '@/models/TaskRecordReview'
 import Tip from '@/models/Tip'
 import User from '@/models/User'
+import UserNotification from '@/models/UserNotification'
 import AppSearchResults from '@/components/AppSearchResults'
+import HistoryListItem from '@/components/HistoryListItem'
 import TaskRecordChanges from '@/components/TaskRecordChanges'
 import TaskRecordReviewNotes from '@/components/TaskRecordReviewNotes'
 import TipCard from '@/components/TipCard'
+import UserNotificationLink from '@/components/UserNotificationLink'
 
 const NOTE = '<img src=x onerror=alert(document.domain)>'
 const ALTERNATIVE_VALUE = '<svg onload=alert(1)>'
@@ -31,6 +34,7 @@ describe('stored markup is rendered as text', () => {
     TaskRecordReview.deleteAll()
     Tip.deleteAll()
     User.deleteAll()
+    UserNotification.deleteAll()
   })
 
   it('shows the note of another checker as text', () => {
@@ -86,5 +90,23 @@ describe('stored markup is rendered as text', () => {
     const html = highlight.call({ query: 'paris' }, `Paris ${NOTE}`)
     expect(html).toContain('<mark class="p-0">Paris</mark>')
     expect(html).not.toContain('<img')
+  })
+  it('shows a tip name in the history as text', () => {
+    const creator = { id: '2', displayName: 'attacker' }
+    const propsData = { type: 'tip', link: '#/tips/1', creator, timestamp: '2026-11-27', value: NOTE }
+    const wrapper = mountWithCore(HistoryListItem, propsData)
+    expect(wrapper.find('p span img').exists()).toBe(false)
+    expect(wrapper.find('p span').text()).toContain(NOTE)
+  })
+
+  it('shows the name of the user in a notification as text', () => {
+    User.update({ where: '2', data: { firstName: NOTE } })
+    const action = { id: '100', verb: 'mentioned', actorId: '2', targetType: 'User', actionObjectType: 'Tip' }
+    Action.insert({ data: action })
+    UserNotification.insert({ data: { id: '50', actionId: '100' } })
+    const wrapper = mountWithCore(UserNotificationLink, { notificationId: '50' })
+    const description = wrapper.find('.user-notification-link__description')
+    expect(description.find('img').exists()).toBe(false)
+    expect(description.text()).toContain(NOTE)
   })
 })
